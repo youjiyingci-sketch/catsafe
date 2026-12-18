@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ねこまもり | 猫の食べ物・症状チェックと健康記録</title>
+  <meta name="description" content="猫が食べてしまった物の危険度チェック、症状からの原因チェック、近くの動物病院検索、食事・健康記録ができるサイトです。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="cat.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script type="module" src="cat.js"></script>
+</head>
+<body>
+  <!-- file:// で開いたときの注意 -->
+  <div id="fileWarning" class="file-warning" hidden>
+    このページは <b>ファイルを直接開く方法（file://）では動きません</b>。VS Code の「Live Server」などのローカルサーバー、または Vercel で公開したURLから開いてください。
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileWarning').hidden = false;</script>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="#food" data-tab-link="food">
+        <span class="logo-icon" aria-hidden="true">🐱</span>
+        <span>
+          <span class="logo-title">ねこまもり</span>
+          <span class="logo-sub">食べ物・症状チェック & 健康ノート</span>
+        </span>
+      </a>
+      <div class="header-cat">
+        <label for="currentCat" class="sr-only">記録中の猫</label>
+        <select id="currentCat" title="記録中の猫"></select>
+        <span id="storageBadge" class="badge" title="データの保存先">…</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-tab="food"><span>🍽️</span>食べ物チェック</button>
+      <button class="tab" role="tab" data-tab="symptom"><span>🩺</span>症状チェック</button>
+      <button class="tab" role="tab" data-tab="hospital"><span>🏥</span>病院検索</button>
+      <button class="tab" role="tab" data-tab="records"><span>📒</span>猫の記録</button>
+    </nav>
+  </header>
+
+  <div class="emergency-bar">
+    <span>🚨 ぐったり・けいれん・呼吸が苦しい・尿が出ない ときは、すぐに動物病院へ</span>
+    <button class="btn btn-small btn-danger" data-tab-link="hospital">近くの病院を探す</button>
+  </div>
+
+  <main class="container">
+
+    <!-- ===================== ① 食べ物チェック ===================== -->
+    <section id="tab-food" class="panel active" role="tabpanel">
+      <div class="panel-head">
+        <h1>🍽️ 食べ物の危険性チェック</h1>
+        <p>猫が食べてしまった物・食べさせたい物を入力してください。獣医療情報をもとにしたデータベースで判定し、未登録の物だけ AI が参考情報を出します。</p>
+      </div>
+
+      <form id="foodForm" class="search-box">
+        <input id="foodInput" type="text" placeholder="例：チョコレート、玉ねぎ、もやし…" autocomplete="off" list="foodList" maxlength="100" required>
+        <datalist id="foodList"></datalist>
+        <button class="btn btn-primary" type="submit">チェック</button>
+      </form>
+      <div class="chips" id="foodChips">
+        <span class="chips-label">よくある例：</span>
+      </div>
+
+      <div id="foodResult" class="result-area" aria-live="polite"></div>
+
+      <details class="card db-list">
+        <summary>📚 データベースに登録されている食べ物一覧を見る</summary>
+        <div class="legend">
+          <span class="lv lv-danger">⛔ 危険：食べてはいけないもの</span>
+          <span class="lv lv-caution">⚠️ 注意：条件によって危険性があるもの</span>
+          <span class="lv lv-safe">✅ 比較的安全：一般的に問題が少ないもの</span>
+        </div>
+        <div id="foodDbList" class="db-grid"></div>
+      </details>
+    </section>
+
+    <!-- ===================== ② 症状チェック ===================== -->
+    <section id="tab-symptom" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <h1>🩺 猫の症状チェック</h1>
+        <p>何を食べたか分からないときや、気になる様子があるときに、症状を入力してください。考えられる原因・食べた物の心当たり・危険度・対処方法を表示します。</p>
+      </div>
+
+      <form id="symptomForm" class="card form-card">
+        <textarea id="symptomInput" rows="3" maxlength="500" placeholder="例：猫が吐いてしまった。さっきまで元気だったけど、少し元気がない。" required></textarea>
+        <div class="form-row">
+          <label class="check"><input type="checkbox" id="useProfile" checked> 記録中の猫のプロフィール（年齢・持病など）をAIに伝える</label>
+          <button class="btn btn-primary" type="submit">症状をチェック</button>
+        </div>
+      </form>
+      <div class="chips" id="symptomChips">
+        <span class="chips-label">例：</span>
+      </div>
+
+      <div id="symptomResult" class="result-area" aria-live="polite"></div>
+    </section>
+
+    <!-- ===================== ③ 病院検索 ===================== -->
+    <section id="tab-hospital" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <h1>🏥 近くの動物病院を探す</h1>
+        <p>現在地、または住所・駅名から近くの動物病院を探します。営業時間・電話番号は地図データ（OpenStreetMap）の情報です。受診前に必ず電話で確認してください。</p>
+      </div>
+
+      <div class="card hospital-controls">
+        <button id="locateBtn" class="btn btn-primary">📍 現在地から探す</button>
+        <form id="placeForm" class="place-form">
+          <input id="placeInput" type="text" placeholder="住所・駅名で探す（例：渋谷駅）" maxlength="100">
+          <button class="btn" type="submit">検索</button>
+        </form>
+        <label class="radius">範囲
+          <select id="radiusSelect">
+            <option value="1000">1km</option>
+            <option value="3000" selected>3km</option>
+            <option value="5000">5km</option>
+            <option value="10000">10km</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="openOnly"> 営業中のみ（営業時間が分かる病院）</label>
+      </div>
+
+      <div id="hospitalStatus" class="status-msg"></div>
+      <div class="hospital-layout">
+        <div id="map" class="map"></div>
+        <ul id="hospitalList" class="hospital-list"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== ④ 猫の記録 ===================== -->
+    <section id="tab-records" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <h1>📒 猫の記録</h1>
+        <p>猫のプロフィール、毎日の食事、健康状態を記録します。<span id="storageNote"></span></p>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab active" data-sub="profile">🐈 プロフィール</button>
+        <button class="subtab" data-sub="meal">🍚 食事記録</button>
+        <button class="subtab" data-sub="health">💗 健康記録</button>
+        <button class="subtab" data-sub="history">🗂️ 履歴・グラフ</button>
+      </div>
+
+      <!-- プロフィール -->
+      <div class="subpanel active" id="sub-profile">
+        <form id="catForm" class="card form-grid">
+          <input type="hidden" id="catId">
+          <label>名前 <span class="req">*</span><input id="catName" required maxlength="30" placeholder="例：たま"></label>
+          <label>誕生日（わかれば）<input id="catBirthday" type="date"></label>
+          <label>年齢（誕生日不明の場合）<input id="catAgeText" maxlength="20" placeholder="例：推定3歳"></label>
+          <label>性別
+            <select id="catSex"><option value="">未選択</option><option>オス</option><option>メス</option></select>
+          </label>
+          <label>避妊・去勢
+            <select id="catNeutered"><option value="">未選択</option><option>済み</option><option>未</option></select>
+          </label>
+          <label>体重（kg）<input id="catWeight" type="number" step="0.01" min="0" max="20" placeholder="例：4.2"></label>
+          <label>猫種<input id="catBreed" maxlength="30" placeholder="例：雑種、スコティッシュ"></label>
+          <label class="full">持病・アレルギー・メモ<textarea id="catNotes" rows="2" maxlength="300" placeholder="例：尿路結石の既往あり、チキンアレルギー"></textarea></label>
+          <div class="full form-actions">
+            <button class="btn btn-primary" type="submit">保存する</button>
+            <button class="btn" type="button" id="catNewBtn">＋ 新しい猫を追加</button>
+            <button class="btn btn-ghost-danger" type="button" id="catDeleteBtn">この猫を削除</button>
+          </div>
+        </form>
+        <div id="catSummary"></div>
+      </div>
+
+      <!-- 食事記録 -->
+      <div class="subpanel" id="sub-meal">
+        <form id="mealForm" class="card form-grid">
+          <label>日付<input id="mealDate" type="date" required></label>
+          <label>時間<input id="mealTime" type="time"></label>
+          <label>種類
+            <select id="mealKind"><option>ドライフード</option><option>ウェットフード</option><option>おやつ</option><option>手作り・その他</option></select>
+          </label>
+          <label>食べた物 <span class="req">*</span><input id="mealFood" required maxlength="60" placeholder="例：〇〇のカリカリ、ささみ"></label>
+          <label>量（g）<input id="mealAmount" type="number" min="0" max="2000" step="1" placeholder="例：30"></label>
+          <label>食べ具合
+            <select id="mealEaten"><option>完食</option><option>半分くらい</option><option>少しだけ</option><option>食べなかった</option></select>
+          </label>
+          <label class="full">メモ<input id="mealMemo" maxlength="200" placeholder="例：新しいフードを少し混ぜた"></label>
+          <div id="mealWarning" class="full"></div>
+          <div class="full form-actions"><button class="btn btn-primary" type="submit">食事を記録</button></div>
+        </form>
+        <div id="mealToday" class="card"></div>
+      </div>
+
+      <!-- 健康記録 -->
+      <div class="subpanel" id="sub-health">
+        <form id="healthForm" class="card form-grid">
+          <label>日付<input id="healthDate" type="date" required></label>
+          <label>体重（kg）<input id="healthWeight" type="number" step="0.01" min="0" max="20" placeholder="例：4.25"></label>
+          <label>元気
+            <select id="healthEnergy"><option>元気</option><option>普通</option><option>少し元気がない</option><option>ぐったり</option></select>
+          </label>
+          <label>食欲
+            <select id="healthAppetite"><option>良い</option><option>普通</option><option>少ない</option><option>食べない</option></select>
+          </label>
+          <label>飲水量
+            <select id="healthWater"><option>普通</option><option>多い</option><option>少ない</option><option>飲まない</option></select>
+          </label>
+          <label>うんち
+            <select id="healthStool"><option>正常</option><option>軟便</option><option>下痢</option><option>便秘・出ない</option><option>血が混じる</option></select>
+          </label>
+          <label>おしっこ
+            <select id="healthUrine"><option>正常</option><option>多い</option><option>少ない</option><option>出ない</option><option>赤い・血尿</option></select>
+          </label>
+          <label>嘔吐
+            <select id="healthVomit"><option>なし</option><option>1回</option><option>2回以上</option><option>毛玉のみ</option></select>
+          </label>
+          <label class="full">メモ<textarea id="healthMemo" rows="2" maxlength="300" placeholder="例：くしゃみを2回した"></textarea></label>
+          <div id="healthWarning" class="full"></div>
+          <div class="full form-actions"><button class="btn btn-primary" type="submit">健康状態を記録</button></div>
+        </form>
+      </div>
+
+      <!-- 履歴 -->
+      <div class="subpanel" id="sub-history">
+        <div class="card">
+          <h3>⚖️ 体重の変化</h3>
+          <div id="weightChart" class="chart"></div>
+        </div>
+        <div class="card">
+          <div class="history-head">
+            <h3>🗂️ 記録の履歴</h3>
+            <select id="historyFilter">
+              <option value="all">すべて</option>
+              <option value="meal">食事のみ</option>
+              <option value="health">健康のみ</option>
+            </select>
+          </div>
+          <ul id="historyList" class="history-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>⚠️ このサイトの情報は一般的な参考情報であり、獣医師による診断の代わりにはなりません。心配なときは迷わず動物病院に相談してください。</p>
+    <p>危険度データ参考: ASPCA Animal Poison Control Center / 環境省「飼い主のためのペットフード・ガイドライン」ほか ・ 地図データ: © OpenStreetMap contributors ・ AI: Google Gemini</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
