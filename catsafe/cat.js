@@ -72,11 +72,11 @@ function checkFood(raw) {
   const matches = findFoods(query);
   const top = matches[0];
 
-  // データベースで一致（スコア60以上）→ DB判定を表示（AIより優先）
+  // データベースで一致（スコア60以上）→ DB判定を優先表示しつつ、AIにも自動で質問する
   if (top && top.score >= 60) {
     const others = matches.slice(1, 5).filter(m => m.food.id !== top.food.id);
     area.innerHTML = foodCard(top.food, query) + alsoHtml(others) + `<div id="foodAi"></div>`;
-    area.querySelector('[data-ai-more]')?.addEventListener('click', () => aiFood(query, top.food));
+    aiFood(query, top.food);
   } else {
     // 未登録 → AIの参考判定
     const maybe = matches.slice(0, 4);
@@ -111,7 +111,6 @@ function foodCard(f, query) {
       <section class="action-box action-${f.level}"><h3>🐾 対処方法</h3><p>${esc(f.action)}</p></section>
       <div class="result-actions">
         ${f.level === 'danger' ? `<button type="button" class="btn btn-danger" data-tab-link="hospital">🏥 近くの動物病院を探す</button>` : ''}
-        <button type="button" class="btn" data-ai-more>🤖 AIにもっと詳しく聞く</button>
         <button type="button" class="btn" data-tab-link="symptom">🩺 症状から調べる</button>
       </div>
     </div>

@@ -20,4 +20,4 @@ export const FIREBASE_CONFIG = {
 //   ⚠ キーを入れたまま GitHub や Vercel に公開しないでください！
 //   （localhost / 127.0.0.1 で開いたときだけ使われます）
 export const GEMINI_DEV_API_KEY = '';
-export const GEMINI_DEV_MODEL = 'gemini-2.5-flash';
+export const GEMINI_DEV_MODEL = 'gemini-3.5-flash-lite';

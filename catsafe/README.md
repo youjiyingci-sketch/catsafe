@@ -46,7 +46,7 @@ VS Code の拡張機能「Live Server」で `cat.html` を右クリック →「
 1. [Google AI Studio](https://aistudio.google.com/apikey) で API キーを作成
 2. Vercel のプロジェクト → Settings → Environment Variables に追加
    - `GEMINI_API_KEY` = 取得したキー
-   - （任意）`GEMINI_MODEL` = 使うモデル名（既定: `gemini-2.5-flash`）
+   - （任意）`GEMINI_MODEL` = 使うモデル名（既定: `gemini-3.5-flash-lite`）
 
 ## Firebase Firestore の設定
 

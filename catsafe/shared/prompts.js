@@ -78,7 +78,8 @@ ${SYMPTOM_SCHEMA}`;
 
 /** Gemini のレスポンスから JSON を取り出す */
 export function parseGeminiResponse(data) {
-  const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const text = parts.filter(p => !p.thought).map(p => p.text || '').join('');
   if (!text) throw new Error('AIから回答を取得できませんでした');
   const cleaned = text.replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
   try {
