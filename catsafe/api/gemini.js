@@ -16,11 +16,11 @@ export default async function handler(req, res) {
   if (typeof body === 'string') {
     try { body = JSON.parse(body || '{}'); } catch { body = {}; }
   }
-  const { mode, input, profile, dbInfo } = body || {};
+  const { mode, input, profile, dbInfo, lang } = body || {};
 
   let request;
   try {
-    request = buildGeminiRequest(mode, input, profile, dbInfo);
+    request = buildGeminiRequest(mode, input, profile, dbInfo, lang);
   } catch (e) {
     return res.status(400).json({ error: e.message });
   }

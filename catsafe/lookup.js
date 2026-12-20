@@ -3,12 +3,13 @@
 // =============================================================
 import { FOODS } from './data/foods.js';
 import { SYMPTOMS, URGENCY } from './data/symptoms.js';
+import { MULTILANG_FOOD_ALIASES } from './i18n.js';
 import { normalize } from './utils.js';
 
-// 検索用に正規化した語を事前に用意
+// 検索用に正規化した語を事前に用意（日本語・英語・繁體中文の別名も統合）
 const FOOD_INDEX = FOODS.map(f => ({
   food: f,
-  terms: [...new Set([f.name, ...f.aliases].map(normalize))].filter(Boolean),
+  terms: [...new Set([f.name, ...f.aliases, ...(MULTILANG_FOOD_ALIASES[f.id] || [])].map(normalize))].filter(Boolean),
   boost: (f.boostTerms || []).map(normalize),
 }));
 

@@ -3,6 +3,7 @@
 // APIキー不要。営業時間・電話番号は OpenStreetMap に登録されている情報です。
 // =============================================================
 import { $, esc } from './utils.js';
+import { t, onLangChange } from './i18n.js';
 
 const OVERPASS_URLS = [
   'https://overpass-api.de/api/interpreter',
@@ -26,7 +27,8 @@ export function initHospital() {
     if (!item || e.target.closest('a')) return;
     focusHospital(item.dataset.hid);
   });
-  setStatus('「現在地から探す」を押すか、住所・駅名を入力してください。');
+  setStatus(t('hospitalInitMsg'));
+  onLangChange(() => { if (!lastCenter) setStatus(t('hospitalInitMsg')); });
 }
 
 /** タブ表示時に地図を準備（非表示中に作るとサイズが崩れるため） */

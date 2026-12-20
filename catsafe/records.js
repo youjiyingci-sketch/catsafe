@@ -4,6 +4,7 @@
 import { $, esc, toast, todayStr, nowTimeStr } from './utils.js';
 import { LEVELS } from './data/foods.js';
 import { detectRiskyFoods } from './lookup.js';
+import { t, onLangChange } from './i18n.js';
 
 let store = null;
 let cats = [];
@@ -51,7 +52,7 @@ export async function initRecords(s) {
   $('mealTime').value = nowTimeStr();
   $('healthDate').value = todayStr();
 
-  $('currentCat').addEventListener('change', e => selectCat(e.target.value));
+  $('currentCat')?.addEventListener('change', e => selectCat(e.target.value));
   $('catForm').addEventListener('submit', saveCat);
   $('catNewBtn').addEventListener('click', () => { fillCatForm(null); $('catName').focus(); });
   $('catDeleteBtn').addEventListener('click', deleteCat);
@@ -78,6 +79,7 @@ export async function initRecords(s) {
     toast('猫の情報を読み込めませんでした: ' + err.message);
   }
   if (!cats.some(c => c.id === currentId)) currentId = cats[0]?.id || '';
+  onLangChange(renderCatSelect);
   await selectCat(currentId);
 }
 
@@ -96,9 +98,10 @@ async function selectCat(id) {
 
 function renderCatSelect() {
   const sel = $('currentCat');
+  if (!sel) return; // ヘッダーから猫の選択欄を削除したため、無ければ何もしない
   sel.innerHTML = cats.length
     ? cats.map(c => `<option value="${esc(c.id)}" ${c.id === currentId ? 'selected' : ''}>🐈 ${esc(c.name)}</option>`).join('')
-    : '<option value="">🐈 猫を登録してください</option>';
+    : `<option value="">${esc(t('noCatOption'))}</option>`;
 }
 
 function fillCatForm(c) {

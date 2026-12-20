@@ -2,14 +2,23 @@
 // Gemini へのプロンプト（サーバー api/gemini.js とブラウザの両方で使用）
 // =============================================================
 
-const SYSTEM_BASE = `あなたは猫の健康と飼育に詳しいアシスタントです。日本語で、飼い主にわかりやすく、やさしく答えてください。
+const LANG_INSTRUCTION = {
+  ja: '日本語で、飼い主にわかりやすく、やさしく答えてください。',
+  en: 'Respond in clear, friendly, easy-to-understand English for cat owners.',
+  'zh-TW': '請使用繁體中文（台灣常用說法），以溫和易懂的方式回答飼主。',
+};
+
+function systemPrompt(lang) {
+  const langLine = LANG_INSTRUCTION[lang] || LANG_INSTRUCTION.ja;
+  return `あなたは猫の健康と飼育に詳しいアシスタントです。${langLine}
 重要なルール:
 - あなたは獣医師ではありません。診断や薬の処方はせず、一般的な情報として答えてください。
 - 命に関わる可能性がある場合は、迷わず「すぐに動物病院へ」と伝えてください。安全側に判断してください。
 - 自宅で無理に吐かせる方法（塩・オキシドール等）や人間用の薬を勧めてはいけません。
 - 確かでない情報は「はっきりわかっていない」と正直に書いてください。
 - 「データベース情報」が与えられた場合、その危険度判定を絶対に変えず、それと矛盾しない説明をしてください。
-- 出力は指定されたJSONのみ。Markdownやコードブロックは使わないでください。`;
+- 出力は指定されたJSONのみ。Markdownやコードブロックは使わないでください。JSONのキー名はそのままにし、値の文章だけ指定言語で出力してください。`;
+}
 
 const FOOD_SCHEMA = `{
   "level": "danger | caution | safe | unknown のいずれか（danger=食べてはいけない, caution=条件によって危険, safe=一般的に問題が少ない）",
@@ -50,7 +59,7 @@ function clean(str, max) {
  * Gemini generateContent API のリクエストボディを作る
  * @param {'food'|'symptom'} mode
  */
-export function buildGeminiRequest(mode, input, profile, dbInfo) {
+export function buildGeminiRequest(mode, input, profile, dbInfo, lang = 'ja') {
   const text = clean(input, 500);
   if (!text) throw new Error('入力が空です');
   let user;
@@ -70,7 +79,7 @@ ${SYMPTOM_SCHEMA}`;
     throw new Error('不正なモードです');
   }
   return {
-    systemInstruction: { parts: [{ text: SYSTEM_BASE }] },
+    systemInstruction: { parts: [{ text: systemPrompt(lang) }] },
     contents: [{ role: 'user', parts: [{ text: user }] }],
     generationConfig: { temperature: 0.3, responseMimeType: 'application/json' },
   };

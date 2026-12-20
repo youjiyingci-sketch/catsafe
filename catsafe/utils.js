@@ -3,6 +3,7 @@
 // =============================================================
 import { buildGeminiRequest, parseGeminiResponse } from './shared/prompts.js';
 import { GEMINI_DEV_API_KEY, GEMINI_DEV_MODEL } from './config.js';
+import { getLang } from './i18n.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -55,12 +56,13 @@ const isLocalhost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostna
  * ローカル: サーバーがなく、config.js に開発用キーがある場合のみ直接呼び出し。
  */
 export async function askAI(mode, input, profile, dbInfo) {
+  const lang = getLang();
   let serverError = null;
   try {
     const r = await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode, input, profile, dbInfo }),
+      body: JSON.stringify({ mode, input, profile, dbInfo, lang }),
     });
     const isJson = (r.headers.get('content-type') || '').includes('application/json');
     if (isJson) {
@@ -75,7 +77,7 @@ export async function askAI(mode, input, profile, dbInfo) {
   }
 
   if (serverError === 'NO_BACKEND' && isLocalhost && GEMINI_DEV_API_KEY) {
-    const req = buildGeminiRequest(mode, input, profile, dbInfo);
+    const req = buildGeminiRequest(mode, input, profile, dbInfo, lang);
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_DEV_MODEL)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_DEV_API_KEY },
