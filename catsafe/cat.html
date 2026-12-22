@@ -33,13 +33,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:wght@700;800&family=Shippori+Mincho:wght@700;800&display=swap"
     rel="stylesheet">
 
-  <!-- 地図ライブラリ（Leaflet）のCSS と、このサイト専用のCSS（cat.css） -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <!-- このサイト専用のCSS（cat.css）とメインプログラム（cat.js） -->
   <link rel="stylesheet" href="cat.css">
-
-  <!-- 地図ライブラリ（Leaflet）のJS と、このサイトのメインプログラム（cat.js） -->
-  <!-- ※ defer / type="module" により、HTML読み込み後に実行されます -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script type="module" src="cat.js"></script>
 </head>
 
@@ -192,7 +187,7 @@
       <!-- タイトルと説明文 -->
       <div class="panel-head">
         <h1 data-i18n="hospitalTitle">🏥 近くの動物病院を探す</h1>
-        <p data-i18n="hospitalDesc">現在地、または住所・駅名から近くの動物病院を探します。営業時間・電話番号は地図データ（OpenStreetMap）の情報です。受診前に必ず電話で確認してください。
+        <p data-i18n="hospitalDesc">選択中の言語の国（日本）に合わせて、Googleマップで近くの動物病院を探します。現在地、または住所・駅名から検索できます。受診前に必ず電話で確認してください。
         </p>
       </div>
 
@@ -203,7 +198,7 @@
 
         <!-- 住所・駅名から探すフォーム -->
         <form id="placeForm" class="place-form">
-          <input id="placeInput" type="text" placeholder="住所・駅名で探す（例：渋谷駅）" data-i18n-placeholder="placePlaceholder"
+          <input id="placeInput" type="text" placeholder="日本の住所・駅名で探す（例：渋谷駅）" data-i18n-placeholder="placePlaceholder"
             maxlength="100">
           <button class="btn" type="submit" data-i18n="searchBtn">検索</button>
         </form>
@@ -226,9 +221,12 @@
       <!-- 検索中・件数・エラーなどを表示するメッセージ欄 -->
       <div id="hospitalStatus" class="status-msg"></div>
 
-      <!-- 左に地図（Leaflet）、右に病院カード一覧（hospital.js が生成） -->
+      <!-- 左に Google マップ、右に病院カード一覧（hospital.js が生成） -->
       <div class="hospital-layout">
-        <div id="map" class="map"></div>
+        <div class="map-wrap">
+          <iframe id="gmapFrame" class="map" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <a id="gmapExternal" class="btn btn-small map-ext-btn" href="https://www.google.com/maps" target="_blank" rel="noopener" data-i18n="hospOpenInGmap">Googleマップで大きく開く</a>
+        </div>
         <ul id="hospitalList" class="hospital-list"></ul>
       </div>
     </section>
@@ -257,30 +255,30 @@
           <!-- 編集中の猫ID（裏側で保持する隠しフィールド） -->
           <input type="hidden" id="catId">
           <label><span><span data-i18n="lblName">名前</span> <span class="req">*</span></span><input id="catName" required
-              maxlength="30" placeholder="例：たま"></label>
+              maxlength="30" placeholder="例：たま" data-i18n-placeholder="phCatName"></label>
           <label><span data-i18n="lblBirthday">誕生日（わかれば）</span><input id="catBirthday" type="date"></label>
           <label><span data-i18n="lblAgeText">年齢（誕生日不明の場合）</span><input id="catAgeText" maxlength="20"
-              placeholder="例：推定3歳"></label>
+              placeholder="例：推定3歳" data-i18n-placeholder="phCatAge"></label>
           <label><span data-i18n="lblSex">性別</span>
             <select id="catSex">
-              <option value="">未選択</option>
-              <option>オス</option>
-              <option>メス</option>
+              <option value="" data-i18n="optUnselected">未選択</option>
+              <option value="オス" data-i18n="optMale">オス</option>
+              <option value="メス" data-i18n="optFemale">メス</option>
             </select>
           </label>
           <label><span data-i18n="lblNeutered">避妊・去勢</span>
             <select id="catNeutered">
-              <option value="">未選択</option>
-              <option>済み</option>
-              <option>未</option>
+              <option value="" data-i18n="optUnselected">未選択</option>
+              <option value="済み" data-i18n="optYes">済み</option>
+              <option value="未" data-i18n="optNo">未</option>
             </select>
           </label>
           <label><span data-i18n="lblWeight">体重（kg）</span><input id="catWeight" type="number" step="0.01" min="0"
-              max="20" placeholder="例：4.2"></label>
+              max="20" placeholder="例：4.2" data-i18n-placeholder="phCatWeight"></label>
           <label><span data-i18n="lblBreed">猫種</span><input id="catBreed" maxlength="30"
-              placeholder="例：雑種、スコティッシュ"></label>
+              placeholder="例：雑種、スコティッシュ" data-i18n-placeholder="phCatBreed"></label>
           <label class="full"><span data-i18n="lblNotes">持病・アレルギー・メモ</span><textarea id="catNotes" rows="2"
-              maxlength="300" placeholder="例：尿路結石の既往あり、チキンアレルギー"></textarea></label>
+              maxlength="300" placeholder="例：尿路結石の既往あり、チキンアレルギー" data-i18n-placeholder="phCatNotes"></textarea></label>
           <!-- 保存・追加・削除ボタン -->
           <div class="full form-actions">
             <button class="btn btn-primary" type="submit" data-i18n="btnSave">保存する</button>
@@ -300,26 +298,26 @@
           <label><span data-i18n="lblTime">時間</span><input id="mealTime" type="time"></label>
           <label><span data-i18n="lblKind">種類</span>
             <select id="mealKind">
-              <option>ドライフード</option>
-              <option>ウェットフード</option>
-              <option>おやつ</option>
-              <option>手作り・その他</option>
+              <option value="ドライフード" data-i18n="optDry">ドライフード</option>
+              <option value="ウェットフード" data-i18n="optWet">ウェットフード</option>
+              <option value="おやつ" data-i18n="optTreat">おやつ</option>
+              <option value="手作り・その他" data-i18n="optHomemade">手作り・その他</option>
             </select>
           </label>
           <label><span><span data-i18n="lblMealFood">食べた物</span> <span class="req">*</span></span><input id="mealFood"
-              required maxlength="60" placeholder="例：〇〇のカリカリ、ささみ"></label>
+              required maxlength="60" placeholder="例：〇〇のカリカリ、ささみ" data-i18n-placeholder="phMealFood"></label>
           <label><span data-i18n="lblAmount">量（g）</span><input id="mealAmount" type="number" min="0" max="2000" step="1"
-              placeholder="例：30"></label>
+              placeholder="例：30" data-i18n-placeholder="phMealAmount"></label>
           <label><span data-i18n="lblEaten">食べ具合</span>
             <select id="mealEaten">
-              <option>完食</option>
-              <option>半分くらい</option>
-              <option>少しだけ</option>
-              <option>食べなかった</option>
+              <option value="完食" data-i18n="optEatenAll">完食</option>
+              <option value="半分くらい" data-i18n="optEatenHalf">半分くらい</option>
+              <option value="少しだけ" data-i18n="optEatenLittle">少しだけ</option>
+              <option value="食べなかった" data-i18n="optEatenNone">食べなかった</option>
             </select>
           </label>
           <label class="full"><span data-i18n="lblMemo">メモ</span><input id="mealMemo" maxlength="200"
-              placeholder="例：新しいフードを少し混ぜた"></label>
+              placeholder="例：新しいフードを少し混ぜた" data-i18n-placeholder="phMealMemo"></label>
           <!-- 危険な食べ物を入力したときに自動で警告が出る枠 -->
           <div id="mealWarning" class="full"></div>
           <div class="full form-actions"><button class="btn btn-primary" type="submit"
@@ -334,59 +332,59 @@
         <form id="healthForm" class="card form-grid">
           <label><span data-i18n="lblDate">日付</span><input id="healthDate" type="date" required></label>
           <label><span data-i18n="lblWeight">体重（kg）</span><input id="healthWeight" type="number" step="0.01" min="0"
-              max="20" placeholder="例：4.25"></label>
+              max="20" placeholder="例：4.25" data-i18n-placeholder="phHealthWeight"></label>
           <label><span data-i18n="lblEnergy">元気</span>
             <select id="healthEnergy">
-              <option>元気</option>
-              <option>普通</option>
-              <option>少し元気がない</option>
-              <option>ぐったり</option>
+              <option value="元気" data-i18n="optEnergyHigh">元気</option>
+              <option value="普通" data-i18n="optNormal">普通</option>
+              <option value="少し元気がない" data-i18n="optEnergyLow">少し元気がない</option>
+              <option value="ぐったり" data-i18n="optEnergyWeak">ぐったり</option>
             </select>
           </label>
           <label><span data-i18n="lblAppetite">食欲</span>
             <select id="healthAppetite">
-              <option>良い</option>
-              <option>普通</option>
-              <option>少ない</option>
-              <option>食べない</option>
+              <option value="良い" data-i18n="optAppGood">良い</option>
+              <option value="普通" data-i18n="optNormal">普通</option>
+              <option value="少ない" data-i18n="optAppLow">少ない</option>
+              <option value="食べない" data-i18n="optAppNone">食べない</option>
             </select>
           </label>
           <label><span data-i18n="lblWater">飲水量</span>
             <select id="healthWater">
-              <option>普通</option>
-              <option>多い</option>
-              <option>少ない</option>
-              <option>飲まない</option>
+              <option value="普通" data-i18n="optNormal">普通</option>
+              <option value="多い" data-i18n="optWaterHigh">多い</option>
+              <option value="少ない" data-i18n="optWaterLow">少ない</option>
+              <option value="飲まない" data-i18n="optWaterNone">飲まない</option>
             </select>
           </label>
           <label><span data-i18n="lblStool">うんち</span>
             <select id="healthStool">
-              <option>正常</option>
-              <option>軟便</option>
-              <option>下痢</option>
-              <option>便秘・出ない</option>
-              <option>血が混じる</option>
+              <option value="正常" data-i18n="optOk">正常</option>
+              <option value="軟便" data-i18n="optStoolSoft">軟便</option>
+              <option value="下痢" data-i18n="optStoolDiarrhea">下痢</option>
+              <option value="便秘・出ない" data-i18n="optStoolConstip">便秘・出ない</option>
+              <option value="血が混じる" data-i18n="optStoolBlood">血が混じる</option>
             </select>
           </label>
           <label><span data-i18n="lblUrine">おしっこ</span>
             <select id="healthUrine">
-              <option>正常</option>
-              <option>多い</option>
-              <option>少ない</option>
-              <option>出ない</option>
-              <option>赤い・血尿</option>
+              <option value="正常" data-i18n="optOk">正常</option>
+              <option value="多い" data-i18n="optWaterHigh">多い</option>
+              <option value="少ない" data-i18n="optWaterLow">少ない</option>
+              <option value="出ない" data-i18n="optUrineNone">出ない</option>
+              <option value="赤い・血尿" data-i18n="optUrineBlood">赤い・血尿</option>
             </select>
           </label>
           <label><span data-i18n="lblVomit">嘔吐</span>
             <select id="healthVomit">
-              <option>なし</option>
-              <option>1回</option>
-              <option>2回以上</option>
-              <option>毛玉のみ</option>
+              <option value="なし" data-i18n="optVomitNone">なし</option>
+              <option value="1回" data-i18n="optVomit1">1回</option>
+              <option value="2回以上" data-i18n="optVomit2">2回以上</option>
+              <option value="毛玉のみ" data-i18n="optVomitHair">毛玉のみ</option>
             </select>
           </label>
           <label class="full"><span data-i18n="lblMemo">メモ</span><textarea id="healthMemo" rows="2" maxlength="300"
-              placeholder="例：くしゃみを2回した"></textarea></label>
+              placeholder="例：くしゃみを2回した" data-i18n-placeholder="phHealthMemo"></textarea></label>
           <!-- 「ぐったり」「尿が出ない」等を選んだときに自動で受診警告が出る枠 -->
           <div id="healthWarning" class="full"></div>
           <div class="full form-actions"><button class="btn btn-primary" type="submit"

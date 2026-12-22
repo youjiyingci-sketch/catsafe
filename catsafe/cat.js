@@ -3,17 +3,17 @@
 //   ① 食べ物の危険性チェック  ② 症状チェック  （③病院検索 → hospital.js / ④記録 → records.js）
 // =============================================================
 import { FOODS, LEVELS } from './data/foods.js';
-import { URGENCY, RED_FLAGS } from './data/symptoms.js';
+import { URGENCY } from './data/symptoms.js';
 import { findFoods, getFood, matchSymptoms } from './lookup.js';
 import { $, esc, listHtml, spinner, askAI } from './utils.js';
 import { createStore } from './storage.js';
 import { initRecords, getCurrentProfile } from './records.js';
 import { initHospital, onHospitalTabShown } from './hospital.js';
-import { t, initLangPicker, onLangChange } from './i18n.js';
+import { t, getLang, foodName, initLangPicker, onLangChange } from './i18n.js';
 import { initCatStrips, setMood, moodFromUrgency } from './mood.js';
 
-const lvLabel = (k) => ({ danger: t('lvDanger'), caution: t('lvCaution'), safe: t('lvSafe'), unknown: t('lvUnknown') }[k] || t('lvUnknown'));
-const lvDesc  = (k) => ({ danger: t('lvDangerDesc'), caution: t('lvCautionDesc'), safe: t('lvSafeDesc'), unknown: t('lvUnknownDesc') }[k] || '');
+const lvLabel  = (k) => ({ danger: t('lvDanger'), caution: t('lvCaution'), safe: t('lvSafe'), unknown: t('lvUnknown') }[k] || t('lvUnknown'));
+const lvDesc   = (k) => ({ danger: t('lvDangerDesc'), caution: t('lvCautionDesc'), safe: t('lvSafeDesc'), unknown: t('lvUnknownDesc') }[k] || '');
 const urgLabel = (k) => ({ emergency: t('urgEmergency'), soon: t('urgSoon'), watch: t('urgWatch') }[k] || t('urgWatch'));
 
 // ---------------- タブ切り替え ----------------
@@ -44,12 +44,19 @@ function renderFoodChips() {
     examples.map(f => `<button type="button" class="chip" data-food="${esc(f)}">${esc(f)}</button>`).join('');
 }
 
+function renderFoodDatalist() {
+  $('foodList').innerHTML = FOODS.map(f => `<option value="${esc(foodName(f))}">`).join('');
+}
+
 function renderFoodDbList() {
   const groups = ['danger', 'caution', 'safe'].map(lv => {
     const items = FOODS.filter(f => f.level === lv);
     return `<div class="db-group lv-border-${lv}">
-      <h4>${LEVELS[lv].icon} ${esc(lvLabel(lv))}（${items.length}）</h4>
-      <div class="db-items">${items.map(f => `<button type="button" class="chip chip-${lv}" data-food="${esc(f.name)}">${esc(f.name)}</button>`).join('')}</div>
+      <h4>${LEVELS[lv].icon} ${esc(lvLabel(lv))} (${items.length})</h4>
+      <div class="db-items">${items.map(f => {
+        const label = foodName(f);
+        return `<button type="button" class="chip chip-${lv}" data-food="${esc(label)}">${esc(label)}</button>`;
+      }).join('')}</div>
     </div>`;
   }).join('');
   $('foodDbList').innerHTML = groups;
@@ -57,9 +64,16 @@ function renderFoodDbList() {
 
 function initFoodCheck() {
   renderFoodChips();
-  $('foodList').innerHTML = FOODS.map(f => `<option value="${esc(f.name)}">`).join('');
+  renderFoodDatalist();
   renderFoodDbList();
-  onLangChange(() => { renderFoodChips(); renderFoodDbList(); });
+  onLangChange(() => {
+    renderFoodChips();
+    renderFoodDatalist();
+    renderFoodDbList();
+    // 言語を切り替えたら古い言語の結果カードは消して見やすくリセット
+    $('foodResult').innerHTML = '';
+    setMood('default');
+  });
 
   $('foodForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -98,7 +112,10 @@ function checkFood(raw) {
         <b>${esc(t('aiNotFoundTitle', query))}</b><br>
         ${esc(t('aiNotFoundSub'))}
       </div>
-      ${maybe.length ? `<div class="also">${maybe.map(m => `<button type="button" class="chip chip-${m.food.level}" data-food="${esc(m.food.name)}">${esc(m.food.name)}</button>`).join('')}</div>` : ''}
+      ${maybe.length ? `<div class="also">${maybe.map(m => {
+        const label = foodName(m.food);
+        return `<button type="button" class="chip chip-${m.food.level}" data-food="${esc(label)}">${esc(label)}</button>`;
+      }).join('')}</div>` : ''}
       <div id="foodAi"></div>`;
     aiFood(query, null);
   }
@@ -107,21 +124,29 @@ function checkFood(raw) {
 
 function foodCard(f, query) {
   const lv = LEVELS[f.level];
+  const label = foodName(f);
+  const isJa = getLang() === 'ja';
+  // 日本語以外は、DBの危険度判定を優先表示しつつ詳細文章は選択言語のAIカードに任せる（日本語が混ざらないように）
+  const bodyHtml = isJa
+    ? `
+      <section><h3>${esc(t('secWhy'))}</h3><p>${esc(f.reason)}</p></section>
+      ${f.symptoms.length ? `<section><h3>${esc(t('secSymptoms'))}</h3>${listHtml(f.symptoms, 'tag-list')}</section>` : ''}
+      ${f.onset ? `<section><h3>${esc(t('secOnset'))}</h3><p>${esc(f.onset)}</p></section>` : ''}
+      <section class="action-box action-${f.level}"><h3>${esc(t('secAction'))}</h3><p>${esc(f.action)}</p></section>`
+    : `<section class="action-box action-${f.level}"><p>${esc(t('dbRuleNote'))}</p></section>`;
+
   return `
   <article class="card result-card lv-${f.level}">
     <div class="result-head">
       <div class="level-badge">${lv.icon}<span>${esc(lvLabel(f.level))}</span></div>
       <div>
-        <h2>${esc(f.name)}</h2>
+        <h2>${esc(label)}</h2>
         <p class="level-desc">${esc(lvDesc(f.level))} <span class="src-badge">${esc(t('dbBadge'))}</span></p>
-        ${f.name !== query ? `<p class="muted small">「${esc(query)}」</p>` : ''}
+        ${label.toLowerCase() !== query.toLowerCase() ? `<p class="muted small">「${esc(query)}」</p>` : ''}
       </div>
     </div>
     <div class="result-body">
-      <section><h3>${esc(t('secWhy'))}</h3><p>${esc(f.reason)}</p></section>
-      ${f.symptoms.length ? `<section><h3>${esc(t('secSymptoms'))}</h3>${listHtml(f.symptoms, 'tag-list')}</section>` : ''}
-      ${f.onset ? `<section><h3>${esc(t('secOnset'))}</h3><p>${esc(f.onset)}</p></section>` : ''}
-      <section class="action-box action-${f.level}"><h3>${esc(t('secAction'))}</h3><p>${esc(f.action)}</p></section>
+      ${bodyHtml}
       <div class="result-actions">
         ${f.level === 'danger' ? `<button type="button" class="btn btn-danger" data-tab-link="hospital">${esc(t('btnFindHospital'))}</button>` : ''}
         <button type="button" class="btn" data-tab-link="symptom">${esc(t('btnCheckSymptom'))}</button>
@@ -132,15 +157,17 @@ function foodCard(f, query) {
 
 function alsoHtml(others) {
   if (!others.length) return '';
-  return `<div class="also">${others.map(m =>
-    `<button type="button" class="chip chip-${m.food.level}" data-food="${esc(m.food.name)}">${LEVELS[m.food.level].icon} ${esc(m.food.name)}</button>`).join('')}</div>`;
+  return `<div class="also">${others.map(m => {
+    const label = foodName(m.food);
+    return `<button type="button" class="chip chip-${m.food.level}" data-food="${esc(label)}">${LEVELS[m.food.level].icon} ${esc(label)}</button>`;
+  }).join('')}</div>`;
 }
 
 async function aiFood(query, dbFood) {
   const box = $('foodAi');
   if (!box) return;
   box.innerHTML = spinner(t('aiThinking'));
-  const dbInfo = dbFood ? { name: dbFood.name, level: dbFood.level, levelLabel: lvLabel(dbFood.level), reason: dbFood.reason, action: dbFood.action } : null;
+  const dbInfo = dbFood ? { name: foodName(dbFood), level: dbFood.level, levelLabel: lvLabel(dbFood.level), reason: dbFood.reason, action: dbFood.action } : null;
   try {
     const r = await askAI('food', query, getCurrentProfile(), dbInfo);
     // DBに登録がある場合は、AIの判定ではなくDBの判定を必ず使う
@@ -184,7 +211,10 @@ function renderSymptomChips() {
 
 function initSymptomCheck() {
   renderSymptomChips();
-  onLangChange(renderSymptomChips);
+  onLangChange(() => {
+    renderSymptomChips();
+    $('symptomResult').innerHTML = '';
+  });
   $('symptomChips').addEventListener('click', e => {
     const b = e.target.closest('[data-symptom]');
     if (!b) return;
@@ -209,8 +239,10 @@ function urgencyBanner(level, note) {
 function foodChipsHtml(ids) {
   const foods = ids.map(getFood).filter(Boolean);
   if (!foods.length) return '';
-  return `<section><h3>${esc(t('secFoods'))}</h3><div class="db-items">${foods.map(f =>
-    `<button type="button" class="chip chip-${f.level}" data-food="${esc(f.name)}">${LEVELS[f.level].icon} ${esc(f.name)}</button>`).join('')}</div></section>`;
+  return `<section><h3>${esc(t('secFoods'))}</h3><div class="db-items">${foods.map(f => {
+    const label = foodName(f);
+    return `<button type="button" class="chip chip-${f.level}" data-food="${esc(label)}">${LEVELS[f.level].icon} ${esc(label)}</button>`;
+  }).join('')}</div></section>`;
 }
 
 function checkSymptom(raw) {
@@ -220,10 +252,11 @@ function checkSymptom(raw) {
   const matches = matchSymptoms(text).slice(0, 3);
   const dbLevel = matches.reduce((max, m) =>
     URGENCY[m.symptom.urgency].order > URGENCY[max].order ? m.symptom.urgency : max, 'watch');
+  const isJa = getLang() === 'ja';
 
   area.innerHTML = `
     <div id="urgencyTop">${matches.length ? urgencyBanner(dbLevel, '') : ''}</div>
-    ${matches.map(({ symptom: s }) => `
+    ${isJa ? matches.map(({ symptom: s }) => `
       <article class="card result-card symptom-card urg-border-${s.urgency}">
         <div class="result-head">
           <div class="level-badge urg-${s.urgency}">${URGENCY[s.urgency].icon}<span>${esc(urgLabel(s.urgency))}</span></div>
@@ -235,11 +268,11 @@ function checkSymptom(raw) {
           <section class="action-box"><h3>${esc(t('secHomeCare'))}</h3>${listHtml(s.actions)}</section>
           <section><h3>${esc(t('secVet'))}</h3>${listHtml(s.vetIf, 'vet-list')}</section>
         </div>
-      </article>`).join('')}
+      </article>`).join('') : ''}
     <div id="symptomAi">${spinner(t('aiAnalyzing'))}</div>
     <div class="card redflags">
-      <h3>🚨 ${esc(t('urgEmergency'))}</h3>
-      ${listHtml(RED_FLAGS)}
+      <h3>${esc(t('redFlagsTitle'))}</h3>
+      ${listHtml(t('redFlags'))}
     </div>`;
   area.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -253,7 +286,7 @@ function checkSymptom(raw) {
     const finalLevel = URGENCY[aiLevel].order >= URGENCY[dbLevel].order || !matches.length ? aiLevel : dbLevel;
     $('urgencyTop').innerHTML = urgencyBanner(finalLevel, '');
     setMood(moodFromUrgency(finalLevel));
-    const causes = (r.possibleCauses || []).map(c => typeof c === 'string' ? c : `${c.name}${c.detail ? '：' + c.detail : ''}`);
+    const causes = (r.possibleCauses || []).map(c => typeof c === 'string' ? c : `${c.name}${c.detail ? ': ' + c.detail : ''}`);
     $('symptomAi').innerHTML = `
       <article class="card result-card ai-card">
         <div class="result-head">
