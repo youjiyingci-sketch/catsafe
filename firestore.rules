@@ -1,0 +1,14 @@
+rules_version = '2';
+// ねこまもり 用の Firestore セキュリティルール（授業・試作用）
+// データは users/{端末ID}/cats, users/{端末ID}/records に保存されます。
+// ※端末IDを知っている人は読み書きできるため、本格運用では Firebase Authentication を導入し
+//   request.auth.uid == userId のように制限してください。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{collection}/{docId} {
+      allow read, delete: if collection in ['cats', 'records'];
+      allow create, update: if collection in ['cats', 'records']
+        && request.resource.data.size() < 30;
+    }
+  }
+}

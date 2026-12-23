@@ -1,0 +1,8 @@
+{
+  "name": "nekomamori",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "猫の食べ物・症状チェックと健康記録サイト",
+  "engines": { "node": ">=18" }
+}

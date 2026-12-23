@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<!-- =============================================================
+  ねこまもり（cat.html）: ウェブサイトの骨組み（HTML）
+  【このページの構成】
+    1. <head>        : タイトル・フォント・地図・CSS・JS の読み込み
+    2. <header>      : ロゴ・猫の切り替え・言語選択・4つのメインタブ
+    3. 緊急バー      : 危険な症状のときにすぐ病院検索へ飛べる案内
+    4. ① 食べ物チェック (#tab-food)
+    5. ② 症状チェック   (#tab-symptom)
+    6. ③ 病院検索       (#tab-hospital)
+    7. ④ 猫の記録       (#tab-records)
+    8. <footer>      : 注意書き・出典 / トースト通知
+  ※ data-i18n="..." が付いている文字は、i18n.js で自動翻訳されます。
+============================================================= -->
+
+<head>
+  <!-- 文字化け防止（UTF-8）と、スマホ画面に合わせた表示設定 -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ブラウザのタブに表示されるタイトルとサイト説明 -->
+  <title>ねこまもり | 猫の食べ物・症状チェックと健康記録</title>
+  <meta name="description" content="猫が食べてしまった物の危険度チェック、症状からの原因チェック、近くの動物病院検索、食事・健康記録ができるサイトです。">
+
+  <!-- ブラウザのタブに出る小さな猫アイコン（ファビコン） -->
+  <link rel="icon" type="image/png" href="images/cat.bg.png">
+
+  <!-- Google Fonts：モダンな角ゴシック（Noto Sans JP / TC）と上品な明朝・セリフ体（Playfair Display / Shippori Mincho） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:wght@700;800&family=Shippori+Mincho:wght@700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- このサイト専用のCSS（cat.css）とメインプログラム（cat.js） -->
+  <link rel="stylesheet" href="cat.css">
+  <script type="module" src="cat.js"></script>
+</head>
+
+<body>
+
+  <!-- =========================================================
+       ファイルを直接ダブルクリック（file://）で開いたときの警告バー
+       ※通常（Live Server や Vercel）では非表示（hidden）になります
+  ========================================================= -->
+  <div id="fileWarning" class="file-warning" hidden>
+    このページは <b>ファイルを直接開く方法（file://）では動きません</b>。VS Code の「Live Server」などのローカルサーバー、または Vercel で公開したURLから開いてください。
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileWarning').hidden = false;</script>
+
+  <!-- =========================================================
+       背景の猫アニメーション（上：右→左に流れる）
+       ※中身（猫の画像）は mood.js が自動で並べます
+  ========================================================= -->
+  <div class="cat-strip cat-strip-top" aria-hidden="true">
+    <div class="cat-track"></div>
+  </div>
+
+  <!-- =========================================================
+       ヘッダー（画面の一番上に固定表示されるエリア）
+  ========================================================= -->
+  <header class="site-header">
+    <!-- 上段：左にロゴ、右に猫選択・保存先バッジ・言語切り替え -->
+    <div class="header-inner">
+      <!-- サイトロゴ（クリックで食べ物チェックタブへ戻る） -->
+      <a class="logo" href="#food" data-tab-link="food">
+        <span class="logo-icon" aria-hidden="true"><img src="images/cat.bg.png" alt=""></span>
+        <span>
+          <span class="logo-title" data-i18n="siteTitle">ねこ</span>
+          <span class="logo-sub" data-i18n="siteSub">食べ物・症状チェック & 健康ノート</span>
+        </span>
+      </a>
+
+      <!-- 右側コントロール群 -->
+      <div class="header-cat">
+        <!-- 記録中の猫を切り替えるプルダウン -->
+
+        <!-- データ保存先バッジ（「☁️ Firebase」または「💾 ローカル」） -->
+        <span id="storageBadge" class="badge" title="データの保存先">…</span>
+
+        <!-- 言語選択ドロップダウン（中身は i18n.js が生成） -->
+        <div id="langPicker" class="lang-picker"></div>
+      </div>
+    </div>
+
+    <!-- 下段：4つのメイン機能を切り替えるタブメニュー -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-tab="food"><span></span><em data-i18n="tabFood">食べ物チェック</em></button>
+      <button class="tab" role="tab" data-tab="symptom"><span></span><em data-i18n="tabSymptom">症状チェック</em></button>
+      <button class="tab" role="tab" data-tab="hospital"><span></span><em data-i18n="tabHospital">病院検索</em></button>
+      <button class="tab" role="tab" data-tab="records"><span></span><em data-i18n="tabRecords">猫手帳</em></button>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       緊急時の注意バー（どのタブでも常に表示される赤い案内）
+  ========================================================= -->
+  <div class="emergency-bar">
+    <span data-i18n="emergencyText">🚨 ぐったり・けいれん・呼吸が苦しい・尿が出ない ときは、すぐに動物病院へ</span>
+    <!-- data-tab-link="hospital" で病院検索タブへ一発ジャンプ -->
+    <button class="btn btn-small btn-danger" data-tab-link="hospital" data-i18n="emergencyBtn">近くの病院を探す</button>
+  </div>
+
+  <!-- =========================================================
+       メインコンテンツ（タブに応じて4つの section を切り替えて表示）
+  ========================================================= -->
+  <main class="container">
+
+    <!-- =======================================================
+         ① 食べ物の危険性チェック（初期表示のタブ：class="panel active"）
+    ======================================================= -->
+    <section id="tab-food" class="panel active" role="tabpanel">
+      <!-- タイトルと説明文 -->
+      <div class="panel-head">
+        <h1 data-i18n="foodTitle">🍽️ 猫ちゃんこれ本当に大丈夫？！</h1>
+        <p data-i18n="foodDesc">猫が食べてしまった物・食べさせたい物を入力してください。獣医療情報をもとにしたデータベースで危険度を判定し、あわせて
+          AI（Gemini）が入力内容に応じた詳しいアドバイスを表示します。</p>
+      </div>
+
+      <!-- 食べ物を入力してチェックする検索ボックス -->
+      <form id="foodForm" class="search-box">
+        <input id="foodInput" type="text" placeholder="食べ物、植物、成分名を入力..." data-i18n-placeholder="foodPlaceholder"
+          autocomplete="off" list="foodList" maxlength="100" required>
+        <!-- 入力候補のリスト（cat.js がデータベースから自動生成） -->
+        <datalist id="foodList"></datalist>
+        <button class="btn btn-primary" type="submit" data-i18n="foodCheckBtn">チェック</button>
+      </form>
+
+      <!-- ワンタップで試せる「よくある例」ボタン群（cat.js が生成） -->
+      <div class="chips" id="foodChips">
+        <span class="chips-label" data-i18n="examplesLabel">よくある例：</span>
+      </div>
+
+      <!-- 判定結果（データベース判定 ＋ Gemini AI の回答）が表示される場所 -->
+      <div id="foodResult" class="result-area" aria-live="polite"></div>
+
+      <!-- 折りたたみ式：データベース登録済みの食べ物一覧 -->
+      <details class="card db-list">
+        <summary data-i18n="dbSummary">📚 データベースに登録されている食べ物一覧を見る</summary>
+        <!-- 3段階の色分け凡例（危険・注意・比較的安全） -->
+        <div class="legend">
+          <span class="lv lv-danger" data-i18n="legendDanger">⛔ 危険：食べてはいけないもの</span>
+          <span class="lv lv-caution" data-i18n="legendCaution">⚠️ 注意：条件によって危険性があるもの</span>
+          <span class="lv lv-safe" data-i18n="legendSafe">✅ 比較的安全：一般的に問題が少ないもの</span>
+        </div>
+        <!-- 食べ物ボタン一覧（cat.js が生成） -->
+        <div id="foodDbList" class="db-grid"></div>
+      </details>
+    </section>
+
+    <!-- =======================================================
+         ② 猫の症状チェック
+    ======================================================= -->
+    <section id="tab-symptom" class="panel" role="tabpanel">
+      <!-- タイトルと説明文 -->
+      <div class="panel-head">
+        <h1 data-i18n="symptomTitle">🩺 猫の症状チェック</h1>
+        <p data-i18n="symptomDesc">何を食べたか分からないときや、気になる様子があるときに、症状を入力してください。考えられる原因・食べた物の心当たり・危険度・対処方法を表示します。</p>
+      </div>
+
+      <!-- 症状の自由入力フォーム -->
+      <form id="symptomForm" class="card form-card">
+        <textarea id="symptomInput" rows="3" maxlength="500" placeholder="例：猫が吐いてしまった。さっきまで元気だったけど、少し元気がない。"
+          data-i18n-placeholder="symptomPlaceholder" required></textarea>
+        <div class="form-row">
+          <!-- チェックONで、登録した猫の年齢・持病なども Gemini AI に送る -->
+          <label class="check"><input type="checkbox" id="useProfile" checked> <span
+              data-i18n="useProfileLabel">記録中の猫のプロフィール（年齢・持病など）をAIに伝える</span></label>
+          <button class="btn btn-primary" type="submit" data-i18n="symptomCheckBtn">症状をチェック</button>
+        </div>
+      </form>
+
+      <!-- ワンタップで試せる症状の例ボタン群（cat.js が生成） -->
+      <div class="chips" id="symptomChips">
+        <span class="chips-label" data-i18n="symptomExamplesLabel">例：</span>
+      </div>
+
+      <!-- 症状の分析結果（緊急度・症状DB・Gemini AI の回答）が表示される場所 -->
+      <div id="symptomResult" class="result-area" aria-live="polite"></div>
+    </section>
+
+    <!-- =======================================================
+         ③ 病院検索（位置情報 ＋ OpenStreetMap ＋ Leaflet 地図）
+    ======================================================= -->
+    <section id="tab-hospital" class="panel" role="tabpanel">
+      <!-- タイトルと説明文 -->
+      <div class="panel-head">
+        <h1 data-i18n="hospitalTitle">🏥 近くの動物病院を探す</h1>
+        <p data-i18n="hospitalDesc">選択中の言語の国（日本）に合わせて、Googleマップで近くの動物病院を探します。現在地、または住所・駅名から検索できます。受診前に必ず電話で確認してください。
+        </p>
+      </div>
+
+      <!-- 検索条件の操作パネル -->
+      <div class="card hospital-controls">
+        <!-- GPSで現在地から探すボタン -->
+        <button id="locateBtn" class="btn btn-primary" data-i18n="locateBtn">📍 現在地から探す</button>
+
+        <!-- 住所・駅名から探すフォーム -->
+        <form id="placeForm" class="place-form">
+          <input id="placeInput" type="text" placeholder="日本の住所・駅名で探す（例：渋谷駅）" data-i18n-placeholder="placePlaceholder"
+            maxlength="100">
+          <button class="btn" type="submit" data-i18n="searchBtn">検索</button>
+        </form>
+
+        <!-- 検索する半径（1km〜10km） -->
+        <label class="radius"><span data-i18n="radiusLabel">範囲</span>
+          <select id="radiusSelect">
+            <option value="1000">1km</option>
+            <option value="3000" selected>3km</option>
+            <option value="5000">5km</option>
+            <option value="10000">10km</option>
+          </select>
+        </label>
+
+        <!-- 営業中のみ絞り込むチェックボックス -->
+        <label class="check"><input type="checkbox" id="openOnly"> <span
+            data-i18n="openOnlyLabel">営業中のみ（営業時間が分かる病院）</span></label>
+      </div>
+
+      <!-- 検索中・件数・エラーなどを表示するメッセージ欄 -->
+      <div id="hospitalStatus" class="status-msg"></div>
+
+      <!-- 左に Google マップ、右に病院カード一覧（hospital.js が生成） -->
+      <div class="hospital-layout">
+        <div class="map-wrap">
+          <iframe id="gmapFrame" class="map" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <a id="gmapExternal" class="btn btn-small map-ext-btn" href="https://www.google.com/maps" target="_blank" rel="noopener" data-i18n="hospOpenInGmap">Googleマップで大きく開く</a>
+        </div>
+        <ul id="hospitalList" class="hospital-list"></ul>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ④ 猫の記録（Firebase Firestore / localStorage に保存）
+    ======================================================= -->
+    <section id="tab-records" class="panel" role="tabpanel">
+      <!-- タイトルと説明文（後ろに保存先の案内 #storageNote が入る） -->
+      <div class="panel-head">
+        <h1 data-i18n="recordsTitle">📒 猫の記録</h1>
+        <p><span data-i18n="recordsDesc">猫のプロフィール、毎日の食事、健康状態を記録します。</span><span id="storageNote"></span></p>
+      </div>
+
+      <!-- 記録タブ内の4つのサブタブ -->
+      <div class="subtabs">
+        <button class="subtab active" data-sub="profile" data-i18n="subProfile">🐈 プロフィール</button>
+        <button class="subtab" data-sub="meal" data-i18n="subMeal">🍚 食事記録</button>
+        <button class="subtab" data-sub="health" data-i18n="subHealth">💗 健康記録</button>
+        <button class="subtab" data-sub="history" data-i18n="subHistory">🗂️ 履歴・グラフ</button>
+      </div>
+
+      <!-- 4-1. 猫のプロフィール登録・編集 -->
+      <div class="subpanel active" id="sub-profile">
+        <form id="catForm" class="card form-grid">
+          <!-- 編集中の猫ID（裏側で保持する隠しフィールド） -->
+          <input type="hidden" id="catId">
+          <label><span><span data-i18n="lblName">名前</span> <span class="req">*</span></span><input id="catName" required
+              maxlength="30" placeholder="例：たま" data-i18n-placeholder="phCatName"></label>
+          <label><span data-i18n="lblBirthday">誕生日（わかれば）</span><input id="catBirthday" type="date"></label>
+          <label><span data-i18n="lblAgeText">年齢（誕生日不明の場合）</span><input id="catAgeText" maxlength="20"
+              placeholder="例：推定3歳" data-i18n-placeholder="phCatAge"></label>
+          <label><span data-i18n="lblSex">性別</span>
+            <select id="catSex">
+              <option value="" data-i18n="optUnselected">未選択</option>
+              <option value="オス" data-i18n="optMale">オス</option>
+              <option value="メス" data-i18n="optFemale">メス</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblNeutered">避妊・去勢</span>
+            <select id="catNeutered">
+              <option value="" data-i18n="optUnselected">未選択</option>
+              <option value="済み" data-i18n="optYes">済み</option>
+              <option value="未" data-i18n="optNo">未</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblWeight">体重（kg）</span><input id="catWeight" type="number" step="0.01" min="0"
+              max="20" placeholder="例：4.2" data-i18n-placeholder="phCatWeight"></label>
+          <label><span data-i18n="lblBreed">猫種</span><input id="catBreed" maxlength="30"
+              placeholder="例：雑種、スコティッシュ" data-i18n-placeholder="phCatBreed"></label>
+          <label class="full"><span data-i18n="lblNotes">持病・アレルギー・メモ</span><textarea id="catNotes" rows="2"
+              maxlength="300" placeholder="例：尿路結石の既往あり、チキンアレルギー" data-i18n-placeholder="phCatNotes"></textarea></label>
+          <!-- 保存・追加・削除ボタン -->
+          <div class="full form-actions">
+            <button class="btn btn-primary" type="submit" data-i18n="btnSave">保存する</button>
+            <button class="btn" type="button" id="catNewBtn" data-i18n="btnNewCat">＋ 新しい猫を追加</button>
+            <button class="btn btn-ghost-danger" type="button" id="catDeleteBtn"
+              data-i18n="btnDeleteCat">この猫を削除</button>
+          </div>
+        </form>
+        <!-- 登録した猫のサマリーカード（records.js が生成） -->
+        <div id="catSummary"></div>
+      </div>
+
+      <!-- 4-2. 毎日の食事記録 -->
+      <div class="subpanel" id="sub-meal">
+        <form id="mealForm" class="card form-grid">
+          <label><span data-i18n="lblDate">日付</span><input id="mealDate" type="date" required></label>
+          <label><span data-i18n="lblTime">時間</span><input id="mealTime" type="time"></label>
+          <label><span data-i18n="lblKind">種類</span>
+            <select id="mealKind">
+              <option value="ドライフード" data-i18n="optDry">ドライフード</option>
+              <option value="ウェットフード" data-i18n="optWet">ウェットフード</option>
+              <option value="おやつ" data-i18n="optTreat">おやつ</option>
+              <option value="手作り・その他" data-i18n="optHomemade">手作り・その他</option>
+            </select>
+          </label>
+          <label><span><span data-i18n="lblMealFood">食べた物</span> <span class="req">*</span></span><input id="mealFood"
+              required maxlength="60" placeholder="例：〇〇のカリカリ、ささみ" data-i18n-placeholder="phMealFood"></label>
+          <label><span data-i18n="lblAmount">量（g）</span><input id="mealAmount" type="number" min="0" max="2000" step="1"
+              placeholder="例：30" data-i18n-placeholder="phMealAmount"></label>
+          <label><span data-i18n="lblEaten">食べ具合</span>
+            <select id="mealEaten">
+              <option value="完食" data-i18n="optEatenAll">完食</option>
+              <option value="半分くらい" data-i18n="optEatenHalf">半分くらい</option>
+              <option value="少しだけ" data-i18n="optEatenLittle">少しだけ</option>
+              <option value="食べなかった" data-i18n="optEatenNone">食べなかった</option>
+            </select>
+          </label>
+          <label class="full"><span data-i18n="lblMemo">メモ</span><input id="mealMemo" maxlength="200"
+              placeholder="例：新しいフードを少し混ぜた" data-i18n-placeholder="phMealMemo"></label>
+          <!-- 危険な食べ物を入力したときに自動で警告が出る枠 -->
+          <div id="mealWarning" class="full"></div>
+          <div class="full form-actions"><button class="btn btn-primary" type="submit"
+              data-i18n="btnSaveMeal">食事を記録</button></div>
+        </form>
+        <!-- 今日の食事一覧と合計グラム数（records.js が生成） -->
+        <div id="mealToday" class="card"></div>
+      </div>
+
+      <!-- 4-3. 毎日の健康記録 -->
+      <div class="subpanel" id="sub-health">
+        <form id="healthForm" class="card form-grid">
+          <label><span data-i18n="lblDate">日付</span><input id="healthDate" type="date" required></label>
+          <label><span data-i18n="lblWeight">体重（kg）</span><input id="healthWeight" type="number" step="0.01" min="0"
+              max="20" placeholder="例：4.25" data-i18n-placeholder="phHealthWeight"></label>
+          <label><span data-i18n="lblEnergy">元気</span>
+            <select id="healthEnergy">
+              <option value="元気" data-i18n="optEnergyHigh">元気</option>
+              <option value="普通" data-i18n="optNormal">普通</option>
+              <option value="少し元気がない" data-i18n="optEnergyLow">少し元気がない</option>
+              <option value="ぐったり" data-i18n="optEnergyWeak">ぐったり</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblAppetite">食欲</span>
+            <select id="healthAppetite">
+              <option value="良い" data-i18n="optAppGood">良い</option>
+              <option value="普通" data-i18n="optNormal">普通</option>
+              <option value="少ない" data-i18n="optAppLow">少ない</option>
+              <option value="食べない" data-i18n="optAppNone">食べない</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblWater">飲水量</span>
+            <select id="healthWater">
+              <option value="普通" data-i18n="optNormal">普通</option>
+              <option value="多い" data-i18n="optWaterHigh">多い</option>
+              <option value="少ない" data-i18n="optWaterLow">少ない</option>
+              <option value="飲まない" data-i18n="optWaterNone">飲まない</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblStool">うんち</span>
+            <select id="healthStool">
+              <option value="正常" data-i18n="optOk">正常</option>
+              <option value="軟便" data-i18n="optStoolSoft">軟便</option>
+              <option value="下痢" data-i18n="optStoolDiarrhea">下痢</option>
+              <option value="便秘・出ない" data-i18n="optStoolConstip">便秘・出ない</option>
+              <option value="血が混じる" data-i18n="optStoolBlood">血が混じる</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblUrine">おしっこ</span>
+            <select id="healthUrine">
+              <option value="正常" data-i18n="optOk">正常</option>
+              <option value="多い" data-i18n="optWaterHigh">多い</option>
+              <option value="少ない" data-i18n="optWaterLow">少ない</option>
+              <option value="出ない" data-i18n="optUrineNone">出ない</option>
+              <option value="赤い・血尿" data-i18n="optUrineBlood">赤い・血尿</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblVomit">嘔吐</span>
+            <select id="healthVomit">
+              <option value="なし" data-i18n="optVomitNone">なし</option>
+              <option value="1回" data-i18n="optVomit1">1回</option>
+              <option value="2回以上" data-i18n="optVomit2">2回以上</option>
+              <option value="毛玉のみ" data-i18n="optVomitHair">毛玉のみ</option>
+            </select>
+          </label>
+          <label class="full"><span data-i18n="lblMemo">メモ</span><textarea id="healthMemo" rows="2" maxlength="300"
+              placeholder="例：くしゃみを2回した" data-i18n-placeholder="phHealthMemo"></textarea></label>
+          <!-- 「ぐったり」「尿が出ない」等を選んだときに自動で受診警告が出る枠 -->
+          <div id="healthWarning" class="full"></div>
+          <div class="full form-actions"><button class="btn btn-primary" type="submit"
+              data-i18n="btnSaveHealth">健康状態を記録</button></div>
+        </form>
+      </div>
+
+      <!-- 4-4. 過去の記録履歴と体重グラフ -->
+      <div class="subpanel" id="sub-history">
+        <!-- SVG 折れ線グラフ（records.js が描画） -->
+        <div class="card">
+          <h3 data-i18n="weightChartTitle">⚖️ 体重の変化</h3>
+          <div id="weightChart" class="chart"></div>
+        </div>
+        <!-- 食事・健康の履歴一覧（絞り込み機能つき） -->
+        <div class="card">
+          <div class="history-head">
+            <h3 data-i18n="historyTitle">🗂️ 記録の履歴</h3>
+            <select id="historyFilter">
+              <option value="all" data-i18n="filterAll">すべて</option>
+              <option value="meal" data-i18n="filterMeal">食事のみ</option>
+              <option value="health" data-i18n="filterHealth">健康のみ</option>
+            </select>
+          </div>
+          <ul id="historyList" class="history-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       フッター（ページ一番下の免責事項・参考情報）
+  ========================================================= -->
+  <footer class="site-footer">
+    <p data-i18n="footer1">⚠️ このサイトの情報は一般的な参考情報であり、獣医師による診断の代わりにはなりません。心配なときは迷わず動物病院に相談してください。</p>
+    <p data-i18n="footer2">危険度データ参考: ASPCA Animal Poison Control Center / 環境省「飼い主のためのペットフード・ガイドライン」ほか ・ 地図データ: ©
+      OpenStreetMap contributors ・ AI: Google Gemini</p>
+  </footer>
+
+  <!-- 画面下にふわっと出る通知メッセージ（「保存しました」など） -->
+  <div id="toast" class="toast" role="status"></div>
+</body>
+
+</html>

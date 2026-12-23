@@ -1,0 +1,1983 @@
+/* =============================================================
+   ねこまもり スタイルシート（cat.css）
+   【テーマ：モカ・ベージュ】 #171717 / #303030 / #D6B995
+   【目次】
+     1. テーマカラー・共通変数（:root） ← サイトの色を変えたいときはここ！
+     2. ページ全体の基本設定（body・文字・リンクなど）
+     3. ヘッダー・ロゴ・保存先バッジ
+     4. 言語選択ドロップダウン（JP / US / TW）
+     5. メインタブ・緊急バー
+     6. 共通レイアウト・カード（.card）
+     7. ボタン・入力欄・検索ボックス・チップボタン
+     8. 食べ物チェックの結果カード・データベース一覧
+     9. 症状チェック（緊急度バナー・受診サイン）
+    10. 病院検索（地図・病院カード一覧）
+    11. 猫の記録（サブタブ・入力フォーム・履歴・体重グラフ）
+    12. フッター・トースト通知・スマホ対応（レスポンシブ）
+    13. 背景の猫アニメーション（上のみ：右→左）
+   ============================================================= */
+
+/* =============================================================
+   1. テーマカラー・共通変数
+   ※デフォルト配色：モカ・ベージュ（#171717 / #303030 / #D6B995）
+   ※危険度の色（赤・黄色・緑）はそのまま維持しています
+   ============================================================= */
+:root {
+  --bg: #171717;
+  /* ページ全体の背景色（深いチャコール） */
+  --surface: #303030;
+  /* カード・ヘッダーの背景色（ダークグレー） */
+  --surface-deep: #242424;
+  /* 入力欄・内側ボックス用の少し濃い面 */
+  --text: #f3ece4;
+  /* 基本の文字色（温かみのあるアイボリー） */
+  --text-dark: #2b211b;
+  /* 明るいパステル背景（危険度表示）上の濃い文字色 */
+  --muted: #b0a496;
+  /* 補足文などの落ち着いたウォームグレー */
+  --line: #45403b;
+  /* 枠線・区切り線の色 */
+  --primary: #D6B995;
+  /* メインカラー（モカ・ベージュ） */
+  --primary-dark: #e4cba9;
+  /* ホバー時の明るいモカ・ベージュ */
+  --primary-soft: rgba(214, 185, 149, 0.15);
+  /* 透けモカ（アクセント背景） */
+  --on-primary: #171717;
+  /* モカ・ベージュ上の文字色（くっきり見やすく） */
+
+  /* --- 危険度・AIの色（赤・黄色・緑は変更なし） --- */
+  --danger: #e0393e;
+  /* 「危険・緊急」の赤 */
+  --danger-soft: #fdecec;
+  /* 「危険」の薄い赤背景 */
+  --caution: #e6a100;
+  /* 「注意・早め」の黄色 */
+  --caution-soft: #fff6dc;
+  /* 「注意」の薄い黄色背景 */
+  --safe: #2f9e5b;
+  /* 「比較的安全・営業中」の緑 */
+  --safe-soft: #e6f6ec;
+  /* 「比較的安全」の薄い緑背景 */
+  --ai: #6c5ce7;
+  /* 「AI（Gemini）」の紫 */
+  --ai-soft: #f0eefe;
+  /* 「AI」の薄い紫背景 */
+
+  --radius: 18px;
+  /* カードの角丸の大きさ */
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  /* 落ち着いた深い影 */
+  --font-sans: 'Noto Sans JP', 'Noto Sans TC', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  /* 本文・見出しの角ゴシック */
+  --font-serif: 'Playfair Display', 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+  /* ロゴの上品なセリフ・明朝体 */
+  color-scheme: dark;
+  /* フォームの日付選択などもダーク調に */
+  font-size: 16px;
+  /* 基準の文字サイズ（1rem = 16px） */
+}
+
+/* =============================================================
+   2. ページ全体の基本設定
+   ============================================================= */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* ダーク背景の文字をくっきり滑らかに */
+  background: var(--bg);
+  /* さりげないドット模様のテクスチャ */
+  background-image: radial-gradient(rgba(214, 185, 149, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0.3em 0;
+}
+
+ul {
+  margin: 0.3em 0;
+  padding-left: 1.3em;
+}
+
+a {
+  color: var(--primary);
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+/* 補助クラス（画面読み上げ専用・薄い文字・小さめ文字・非表示） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* file:// で直接開いたときの警告バー */
+.file-warning {
+  background: #000;
+  color: var(--primary);
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--primary);
+}
+
+/* =============================================================
+   3. ヘッダー・ロゴ・保存先バッジ
+   ============================================================= */
+.site-header {
+  position: relative;
+  /* 固定しない（スクロールしたら上へ流れる） */
+  z-index: 100;
+  background: rgba(48, 48, 48, 0.94);
+  /* #303030 の落ち着いたサーフェス */
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(214, 185, 149, 0.22);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.header-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 10px 16px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* 左側：猫アイコン＋サイト名（ヘッダーは控えめにして中央の見出しを主役に） */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.logo-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  border: 1.5px solid rgba(214, 185, 149, 0.7);
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 4px;
+}
+
+.logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.logo-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 1.24rem;
+  color: var(--primary);
+  letter-spacing: 0.04em;
+}
+
+.logo-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+/* 右側：保存先バッジ・言語ボタンの並び */
+.header-cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.header-cat select {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  max-width: 190px;
+}
+
+/* 保存先バッジ（Firebase / ローカル） */
+.badge {
+  font-size: 0.72rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-deep);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.badge-cloud {
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.badge-local {
+  background: var(--surface-deep);
+  color: var(--primary);
+  border-color: rgba(214, 185, 149, 0.3);
+}
+
+/* =============================================================
+   4. 言語選択ドロップダウン（日本語 / English / 繁體中文）
+   ============================================================= */
+.lang-picker {
+  position: relative;
+}
+
+/* 丸みのあるピル型ボタン（🌐 JP JA ⌄） */
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-deep);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+  white-space: nowrap;
+}
+
+.lang-btn:hover,
+.lang-btn.open {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 3px rgba(214, 185, 149, 0.16);
+}
+
+.lang-globe {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.lang-region {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.lang-short {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+.lang-caret {
+  font-size: 0.9rem;
+  line-height: 1;
+  transition: transform .2s;
+  margin-top: -2px;
+  color: var(--muted);
+}
+
+.lang-btn.open .lang-caret {
+  transform: rotate(180deg);
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+/* クリックで下に開く言語メニュー本体 */
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 244px;
+  background: var(--surface-deep);
+  border: 1.5px solid rgba(214, 185, 149, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  padding: 6px;
+  text-align: left;
+  animation: fadeIn .15s ease;
+}
+
+.lang-menu-head {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 8px 12px 6px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+.lang-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  transition: background .15s;
+}
+
+.lang-option:hover {
+  background: var(--primary-soft);
+}
+
+.lang-option.active {
+  background: rgba(214, 185, 149, 0.2);
+}
+
+.lang-opt-code {
+  width: 28px;
+  flex: 0 0 28px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--primary);
+  text-align: center;
+}
+
+.lang-opt-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.lang-opt-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.lang-opt-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.lang-check {
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+/* =============================================================
+   5. メインタブ・緊急バー
+   ============================================================= */
+.tabs {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 12px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: 1 0 auto;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 2.5px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab span {
+  font-size: 1rem;
+}
+
+.tab em {
+  font-style: normal;
+}
+
+/* ヘッダー直下の赤い緊急案内バー（危険の赤はそのまま維持・スリムに整理） */
+.emergency-bar {
+  max-width: 780px;
+  margin: 22px auto 0;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+  background: var(--danger-soft);
+  color: #a3242a;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  width: calc(100% - 32px);
+}
+
+/* =============================================================
+   6. 共通レイアウト・カード
+   ============================================================= */
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 16px 48px;
+}
+
+.panel {
+  display: none;
+  animation: fadeIn .3s ease;
+}
+
+.panel.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 各ページ上部の見出しと説明文（見出しを主役に大きく・説明文は控えめに） */
+.panel-head {
+  margin: 24px 0 30px;
+  text-align: center;
+}
+
+.panel-head h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(1.9rem, 4.6vw, 3.15rem);
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.panel-head p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  font-weight: 400;
+  max-width: 600px;
+  margin: 0.9em auto 0;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+}
+
+/* 共通のカード枠（#303030） */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+}
+
+.card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+
+/* =============================================================
+   7. ボタン・入力欄・検索ボックス・チップボタン
+   ============================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-deep);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .1s, background .2s, border-color .2s, color .2s, box-shadow .2s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* メインボタン：モカ・ベージュ背景 ＋ 深いチャコール文字 */
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: var(--on-primary);
+  box-shadow: 0 4px 16px rgba(214, 185, 149, 0.3);
+}
+
+/* 危険ボタン（赤は維持） */
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #c22a2f;
+  border-color: #c22a2f;
+  color: #fff;
+}
+
+.btn-ghost-danger {
+  color: #ff8a8e;
+  border-color: rgba(224, 57, 62, 0.45);
+  background: transparent;
+}
+
+.btn-ghost-danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-small {
+  padding: 5px 12px;
+  font-size: 0.82rem;
+}
+
+.icon-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  opacity: .65;
+  padding: 4px;
+}
+
+.icon-btn:hover {
+  opacity: 1;
+}
+
+/* テキスト入力・プルダウン・複数行入力 */
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-deep);
+  width: 100%;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #7e756b;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(214, 185, 149, 0.2);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.check input {
+  width: auto;
+  accent-color: var(--primary);
+}
+
+/* 食べ物チェックの検索ボックス（中央にスマートに収まる幅・角丸デザイン） */
+.search-box {
+  max-width: 660px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  background: var(--surface);
+  padding: 7px 8px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1.5px solid rgba(214, 185, 149, 0.35);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.search-box:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(214, 185, 149, 0.16), var(--shadow);
+}
+
+.search-box input {
+  border: none;
+  background: transparent;
+  font-size: 0.95rem;
+  padding: 8px 14px;
+}
+
+.search-box input:focus {
+  box-shadow: none;
+}
+
+.search-box .btn {
+  padding: 9px 22px;
+  font-size: 0.9rem;
+  border-radius: 11px;
+}
+
+/* 「よくある例」などの小さな丸ボタン（チップ）一覧・中央揃え */
+.chips {
+  max-width: 720px;
+  margin: 16px auto 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+}
+
+.chips-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.chip {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all .15s;
+  color: var(--text);
+}
+
+.chip:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* 危険度別のチップ色（赤・黄色・緑はそのまま維持） */
+.chip-danger {
+  border-color: #f3b9bb;
+  background: var(--danger-soft);
+  color: #a3242a;
+}
+
+.chip-danger:hover {
+  border-color: var(--danger);
+  background: #fbd5d7;
+  color: #8c1b20;
+}
+
+.chip-caution {
+  border-color: #f1d48a;
+  background: var(--caution-soft);
+  color: #8a5d00;
+}
+
+.chip-caution:hover {
+  border-color: var(--caution);
+  background: #ffebb8;
+  color: #6b4700;
+}
+
+.chip-safe {
+  border-color: #a9dcbc;
+  background: var(--safe-soft);
+  color: #1e6e3f;
+}
+
+.chip-safe:hover {
+  border-color: var(--safe);
+  background: #d0efd9;
+  color: #15552f;
+}
+
+/* =============================================================
+   8. 食べ物チェックの結果カード・データベース一覧
+   ============================================================= */
+.result-area:empty {
+  display: none;
+}
+
+.result-card {
+  padding: 0;
+  overflow: hidden;
+  border-width: 2px;
+}
+
+.result-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 20px;
+}
+
+.result-head h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+/* 左側の大きな危険度アイコン四角 */
+.level-badge {
+  flex: 0 0 auto;
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  font-size: 1.9rem;
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.level-badge span {
+  font-size: 0.82rem;
+}
+
+.level-desc {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* 情報源バッジ */
+.src-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e0d6cb;
+  color: #5c4d43;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.src-badge.ai {
+  color: var(--ai);
+  border-color: #d4cffa;
+}
+
+/* 結果カードの本文エリア */
+.result-body {
+  padding: 6px 20px 20px;
+}
+
+.result-body section {
+  margin-top: 14px;
+}
+
+.result-body h3 {
+  font-size: 0.95rem;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.summary {
+  font-weight: 700;
+  font-size: 1.02rem;
+  margin-top: 8px;
+}
+
+.tag-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-list li {
+  background: var(--surface-deep);
+  border: 1px solid var(--line);
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+/* 対処方法の強調ボックス（危険度ありは赤・黄・緑を維持し、文字を読みやすく濃色に） */
+.action-box {
+  background: var(--primary-soft);
+  border: 1px solid rgba(214, 185, 149, 0.25);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.action-box h3 {
+  color: var(--primary) !important;
+}
+
+.action-danger {
+  background: var(--danger-soft);
+  border-color: #f3b9bb;
+  color: var(--text-dark);
+}
+
+.action-danger h3 {
+  color: var(--danger) !important;
+}
+
+.action-caution {
+  background: var(--caution-soft);
+  border-color: #f1d48a;
+  color: var(--text-dark);
+}
+
+.action-caution h3 {
+  color: #8a5d00 !important;
+}
+
+.action-safe {
+  background: var(--safe-soft);
+  border-color: #a9dcbc;
+  color: var(--text-dark);
+}
+
+.action-safe h3 {
+  color: var(--safe) !important;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.disclaimer {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 14px;
+}
+
+/* 危険度別のカード色分け（赤・黄色・緑はそのまま維持 ＋ 明るい帯の上は濃い文字色に） */
+.lv-danger {
+  border-color: #f3b9bb;
+}
+
+.lv-danger .result-head {
+  background: var(--danger-soft);
+  color: var(--text-dark);
+}
+
+.lv-danger .level-badge {
+  background: var(--danger);
+}
+
+.lv-caution {
+  border-color: #f1d48a;
+}
+
+.lv-caution .result-head {
+  background: var(--caution-soft);
+  color: var(--text-dark);
+}
+
+.lv-caution .level-badge {
+  background: var(--caution);
+}
+
+.lv-safe {
+  border-color: #a9dcbc;
+}
+
+.lv-safe .result-head {
+  background: var(--safe-soft);
+  color: var(--text-dark);
+}
+
+.lv-safe .level-badge {
+  background: var(--safe);
+}
+
+.lv-unknown .result-head {
+  background: #e8e5e1;
+  color: var(--text-dark);
+}
+
+.lv-unknown .level-badge {
+  background: #7f7a74;
+}
+
+.ai-card {
+  border-color: #a89df5;
+}
+
+.ai-card .result-head {
+  background: var(--ai-soft);
+  color: var(--text-dark);
+}
+
+.level-badge.ai {
+  background: var(--ai);
+}
+
+/* 明るい結果ヘッド内の補足文字を見やすく */
+.lv-danger .result-head .level-desc,
+.lv-danger .result-head .muted,
+.lv-caution .result-head .level-desc,
+.lv-caution .result-head .muted,
+.lv-safe .result-head .level-desc,
+.lv-safe .result-head .muted,
+.lv-unknown .result-head .level-desc,
+.lv-unknown .result-head .muted,
+.ai-card .result-head .level-desc,
+.ai-card .result-head .muted {
+  color: #5c4d43;
+}
+
+/* 候補・お知らせ・エラー・AI読み込み中の肉球アニメーション */
+.also {
+  margin: -4px 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.notice {
+  background: var(--ai-soft);
+  border-color: #c5bbfa;
+  color: var(--text-dark);
+  text-align: center;
+}
+
+.error {
+  background: #fff4f4;
+  border-color: #f3c4c4;
+  color: #7a1d21;
+  text-align: center;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.paw-spin {
+  display: inline-block;
+  animation: paw 1s ease-in-out infinite;
+  font-size: 1.4rem;
+}
+
+@keyframes paw {
+
+  0%,
+  100% {
+    transform: rotate(-15deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(15deg) scale(1.2);
+  }
+}
+
+/* 折りたたみ式のデータベース一覧 */
+.db-list summary {
+  cursor: pointer;
+  font-weight: 700;
+  text-align: center;
+  color: var(--primary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+  justify-content: center;
+}
+
+.lv {
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.lv.lv-danger {
+  background: var(--danger-soft);
+  color: #a3242a;
+}
+
+.lv.lv-caution {
+  background: var(--caution-soft);
+  color: #8a5d00;
+}
+
+.lv.lv-safe {
+  background: var(--safe-soft);
+  color: #1e6e3f;
+}
+
+.db-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.db-group {
+  border-left: 5px solid;
+  padding-left: 12px;
+}
+
+.db-group h4 {
+  margin-bottom: 8px;
+}
+
+.lv-border-danger {
+  border-color: var(--danger);
+}
+
+.lv-border-caution {
+  border-color: var(--caution);
+}
+
+.lv-border-safe {
+  border-color: var(--safe);
+}
+
+.db-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* =============================================================
+   9. 症状チェック（緊急度バナー・受診サイン）
+   ============================================================= */
+.form-card textarea {
+  font-size: 1.05rem;
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* 一番上に表示される緊急度バナー（すぐ病院＝赤 / 早め＝黄 / 様子見＝緑） */
+.urgency-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 1.15rem;
+  box-shadow: var(--shadow);
+}
+
+.urgency-banner>div {
+  flex: 1;
+}
+
+.urgency-banner .small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  opacity: .85;
+}
+
+.urg-icon {
+  font-size: 1.8rem;
+}
+
+.urg-emergency {
+  background: var(--danger);
+  color: #fff;
+}
+
+.urg-emergency .btn {
+  background: #fff;
+  color: var(--danger);
+  border-color: #fff;
+}
+
+.urg-soon {
+  background: var(--caution-soft);
+  color: #7a5200;
+  border: 2px solid #f1d48a;
+}
+
+.urg-watch {
+  background: var(--safe-soft);
+  color: #1e6e3f;
+  border: 2px solid #a9dcbc;
+}
+
+.level-badge.urg-emergency {
+  background: var(--danger);
+  border: none;
+  color: #fff;
+}
+
+.level-badge.urg-soon {
+  background: var(--caution);
+  border: none;
+  color: #fff;
+}
+
+.level-badge.urg-watch {
+  background: var(--safe);
+  border: none;
+  color: #fff;
+}
+
+.level-badge.urg-emergency span,
+.level-badge.urg-soon span,
+.level-badge.urg-watch span {
+  font-size: 0.72rem;
+}
+
+.symptom-card .result-head {
+  background: var(--surface-deep);
+  color: var(--text);
+}
+
+.symptom-card .result-head .src-badge {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--line);
+}
+
+.urg-border-emergency {
+  border-color: #f3b9bb;
+}
+
+.urg-border-soon {
+  border-color: #f1d48a;
+}
+
+.urg-border-watch {
+  border-color: #a9dcbc;
+}
+
+.vet-list li::marker {
+  content: '🏥 ';
+}
+
+.redflags {
+  background: #fff6f6;
+  border-color: #f3c4c4;
+  color: var(--text-dark);
+}
+
+.redflags h3 {
+  color: var(--danger);
+}
+
+/* =============================================================
+   10. 病院検索（地図・病院カード一覧）
+   ============================================================= */
+.hospital-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.place-form {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 280px;
+}
+
+.radius {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.radius select {
+  width: auto;
+  padding: 6px 10px;
+}
+
+/* 検索状態メッセージ */
+.status-msg {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 0.92rem;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.status-msg:empty {
+  display: none;
+}
+
+.status-msg.error {
+  background: #fff4f4;
+  border-color: #f3c4c4;
+  color: #a3242a;
+}
+
+.status-msg.ok {
+  background: var(--safe-soft);
+  border-color: #a9dcbc;
+  color: #1e6e3f;
+}
+
+/* PC画面では左に地図（1.1）・右に一覧（1）の2列レイアウト */
+.hospital-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.map-wrap {
+  position: sticky;
+  top: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map {
+  width: 100%;
+  height: 540px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  background: var(--surface-deep);
+  display: block;
+}
+
+.map-ext-btn {
+  align-self: center;
+}
+
+.hospital-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.hospital-list:empty {
+  display: none;
+}
+
+/* 1件ごとの病院カード */
+.hospital-item {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.hospital-item:hover {
+  border-color: rgba(214, 185, 149, 0.55);
+}
+
+.hospital-item.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.h-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.h-top h3 {
+  font-size: 1.02rem;
+  color: var(--text);
+}
+
+.dist {
+  font-weight: 800;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.h-badges {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 6px;
+  flex-wrap: wrap;
+}
+
+.open-badge {
+  font-size: 0.74rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.open-badge.open {
+  background: var(--safe-soft);
+  color: var(--safe);
+}
+
+.open-badge.closed {
+  background: var(--surface-deep);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.open-badge.unknown {
+  background: var(--caution-soft);
+  color: #8a5d00;
+}
+
+.open-badge.emergency {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.hospital-item dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 6px 0;
+  font-size: 0.86rem;
+}
+
+.hospital-item dt {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.hospital-item dd {
+  margin: 0;
+  word-break: break-all;
+}
+
+.h-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.empty {
+  padding: 16px;
+  text-align: center;
+}
+
+/* =============================================================
+   11. 猫の記録（サブタブ・入力フォーム・履歴・体重グラフ）
+   ============================================================= */
+.subtabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.subtab {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all .2s;
+}
+
+.subtab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.subtab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.subpanel {
+  display: none;
+}
+
+.subpanel.active {
+  display: block;
+  animation: fadeIn .25s ease;
+}
+
+/* 入力項目グリッド */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.req {
+  color: var(--danger);
+}
+
+/* フォーム内の自動警告ボックス（注意＝黄 / 危険＝赤は維持） */
+.inline-warn {
+  background: var(--caution-soft);
+  border: 1.5px solid #f1d48a;
+  color: #6b4800;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.inline-warn.danger {
+  background: var(--danger-soft);
+  border-color: #f3b9bb;
+  color: #a3242a;
+}
+
+.inline-warn .btn {
+  margin-left: 6px;
+}
+
+/* プロフィールサマリーカード */
+.cat-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.cat-avatar {
+  font-size: 2.6rem;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  border: 1.5px solid rgba(214, 185, 149, 0.35);
+  display: grid;
+  place-items: center;
+}
+
+.cat-info h3 {
+  font-size: 1.3rem;
+  color: var(--primary);
+}
+
+.empty-cat {
+  text-align: center;
+  color: var(--muted);
+}
+
+/* 今日の食事リスト・履歴リスト */
+.today-list {
+  list-style: none;
+  padding: 0;
+}
+
+.today-list li {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.today-list .time {
+  display: inline-block;
+  min-width: 50px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.history-head select {
+  width: auto;
+  padding: 6px 10px;
+}
+
+.history-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.history-list li:not(.empty) {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rec-date {
+  min-width: 92px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.rec-body {
+  flex: 1;
+}
+
+.rec-type {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.rec-type.meal {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.rec-type.health {
+  background: rgba(244, 114, 182, 0.16);
+  color: #f9a8d4;
+}
+
+.rec-flag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--caution-soft);
+  color: #8a5d00;
+  font-weight: 700;
+}
+
+.rec-flag.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* 体重の変化グラフ（SVG の線・塗り・点の色） */
+.chart svg {
+  width: 100%;
+  height: auto;
+}
+
+.chart .grid {
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+}
+
+.chart .axis {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.chart .line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .area {
+  fill: var(--primary);
+  opacity: .16;
+}
+
+.chart .dot {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+
+.warn-text {
+  color: #ff7b7f;
+  font-weight: 700;
+}
+
+/* =============================================================
+   12. フッター・トースト通知・スマホ対応（レスポンシブ）
+   ============================================================= */
+.site-footer {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+/* 画面下中央にふわっと出る通知メッセージ（モカ・ベージュで上品に） */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 30px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: all .3s;
+  z-index: 2000;
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* タブレット・狭い画面（横幅 820px 以下）：地図と病院一覧を縦積みに */
+@media (max-width: 820px) {
+  .hospital-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .map-wrap {
+    position: relative;
+    top: 0;
+  }
+
+  .map {
+    height: 340px;
+  }
+
+  .hospital-list {
+    max-height: none;
+  }
+}
+
+/* スマホ画面（横幅 560px 以下）：文字や検索窓を縦長画面に最適化 */
+@media (max-width: 560px) {
+  :root {
+    font-size: 15px;
+  }
+
+  .logo-sub {
+    display: none;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.3rem;
+  }
+
+  .tab {
+    padding: 7px 8px;
+    font-size: 0.78rem;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .emergency-bar {
+    border-radius: 14px;
+  }
+
+  .panel-head {
+    margin: 16px 0 22px;
+  }
+
+  .search-box {
+    border-radius: 14px;
+    flex-direction: column;
+  }
+
+  .search-box .btn {
+    width: 100%;
+  }
+
+  .result-head {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .level-badge {
+    width: 72px;
+    height: 72px;
+  }
+
+  .urgency-banner {
+    flex-wrap: wrap;
+    font-size: 1rem;
+  }
+
+  .cat-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .rec-date {
+    min-width: 70px;
+  }
+
+  html {
+    scroll-padding-top: 84px;
+  }
+}
+
+/* =============================================================
+   13. 背景の猫アニメーション（上のみ：右→左）
+   ・通常時はモカ・ベージュ（#262422 帯 ＋ #D6B995 ライン）
+   ・危険度による色（危険＝赤 / 注意＝黄色 / 比較的安全＝緑）はそのまま維持
+   ============================================================= */
+body {
+  --strip-bg: #262422;
+  /* 通常時の帯の背景色（温かみのあるチャコール） */
+  --strip-line: #D6B995;
+  /* 通常時の境界線（モカ・ベージュの細いライン） */
+  padding-top: 76px;
+  /* 上に固定した帯とコンテンツが重ならないよう余白を確保 */
+}
+
+body.mood-danger {
+  --strip-bg: #ffb8bb;
+  --strip-line: #ef8d92;
+}
+
+/* 危険：赤（変更なし） */
+body.mood-caution {
+  --strip-bg: #ffe38a;
+  --strip-line: #e8c24f;
+}
+
+/* 注意：黄色（変更なし） */
+body.mood-safe {
+  --strip-bg: #b5e6c6;
+  --strip-line: #7fcf9c;
+}
+
+/* 比較的安全：緑（変更なし） */
+
+/* 帯の共通設定 */
+.cat-strip {
+  overflow: hidden;
+  height: 76px;
+  background: var(--strip-bg);
+  transition: background-color .5s ease, border-color .5s ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 上の帯：画面の一番上に固定（スクロールしても動かない） */
+.cat-strip-top {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 900;
+  border-bottom: 2px solid var(--strip-line);
+}
+
+/* 猫を横一列に並べたレール */
+.cat-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+
+.cat-group {
+  display: flex;
+  align-items: center;
+  gap: 90px;
+  padding-right: 90px;
+  flex: none;
+}
+
+.cat-group img {
+  height: 77px;
+  width: auto;
+  flex: none;
+  display: block;
+}
+
+/* 上：右から左へ流れる（50秒で1周） */
+.cat-strip-top .cat-track {
+  animation: cat-to-left 50s linear infinite;
+}
+
+@keyframes cat-to-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* 「動きを減らす」設定のユーザーにはアニメーションを止める */
+@media (prefers-reduced-motion: reduce) {
+  .cat-track {
+    animation: none !important;
+  }
+}
+
+/* スマホでは上の帯を少し小さく */
+@media (max-width: 560px) {
+  body {
+    padding-top: 60px;
+  }
+
+  .cat-strip {
+    height: 60px;
+  }
+
+  .cat-group {
+    gap: 60px;
+    padding-right: 60px;
+  }
+
+  .cat-group img {
+    height: 44px;
+  }
+}
